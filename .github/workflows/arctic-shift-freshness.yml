@@ -58,16 +58,19 @@ jobs:
                       raise ValueError("Use bare lowercase Reddit IDs, such as abc1234")
               return {name.lower(): set(ids) for name, ids in source.items()}
 
-          def probe(subreddit, baseline):
-              result = {"subreddit": subreddit, "checked_at": utc(time.time())}
-              parameters = urlencode({
+          def probe(subreddit, baseline, limit=LIMIT, after=None):
+              result = {"subreddit": subreddit, "checked_at": utc(time.time()), "sample_limit": limit}
+              parameters = {
                   "subreddit": subreddit,
                   "sort": "desc",
-                  "limit": LIMIT,
+                  "limit": limit,
                   "fields": "id,created_utc,retrieved_on",
-              })
+              }
+              if after is not None:
+                  parameters["after"] = after
+                  result["search_after"] = utc(after)
               request = Request(
-                  f"{ENDPOINT}?{parameters}",
+                  f"{ENDPOINT}?{urlencode(parameters)}",
                   headers={"User-Agent": "ConsoleNewsletterFreshnessProbe/1.0",
                            "Accept": "application/json"},
               )
@@ -99,7 +102,7 @@ jobs:
                       newest_age_minutes=round((now - newest["created_utc"]) / 60, 1)
                       if newest else None,
                       posts_in_past_24h=sum(0 <= now - post["created_utc"] <= 86400 for post in posts),
-                      sample_at_limit=len(posts) == LIMIT,
+                      sample_at_limit=len(posts) == limit,
                       archive_timestamp_samples=len(delays),
                       median_retrieved_on_minus_created_minutes=round(statistics.median(delays) / 60, 1)
                       if delays else None,
@@ -107,7 +110,15 @@ jobs:
                       baseline_ids_not_in_sample=sorted(baseline - ids) if baseline is not None else None,
                   )
               except HTTPError as error:
-                  result.update(status="error", http_status=error.code, error=f"HTTP {error.code}")
+                  message = f"HTTP {error.code}"
+                  with error:
+                      try:
+                          body = json.loads(error.read(2048))
+                      except (OSError, ValueError):
+                          body = None
+                  if isinstance(body, dict) and isinstance(body.get("error"), str):
+                      message += ": " + body["error"][:300]
+                  result.update(status="error", http_status=error.code, error=message)
               except (URLError, TimeoutError, ValueError, OverflowError) as error:
                   result.update(status="error", error=str(error))
               return result
@@ -117,7 +128,15 @@ jobs:
           for index, name in enumerate(SUBREDDITS):
               if index:
                   time.sleep(1)
-              report["sources"].append(probe(name, baseline.get(name.lower())))
+              ids = baseline.get(name.lower())
+              result = probe(name, ids)
+              if result.get("http_status") == 422:
+                  time.sleep(3)
+                  retry = probe(name, ids, limit=25, after=int(time.time()) - 2 * 86400)
+                  retry["initial_error"] = result["error"]
+                  retry["initial_http_status"] = result["http_status"]
+                  result = retry
+              report["sources"].append(result)
           rendered = json.dumps(report, indent=2)
           print(rendered)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
