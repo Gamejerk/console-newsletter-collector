@@ -1,0 +1,129 @@
+name: Arctic Shift freshness
+
+on:
+  workflow_dispatch:
+    inputs:
+      reddit_baseline:
+        description: 'Optional JSON mapping subreddit names to arrays of recent Reddit post IDs'
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Measure the five subreddits and an active control
+        env:
+          REDDIT_BASELINE: ${{ inputs.reddit_baseline }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import statistics
+          import time
+          from datetime import datetime, timezone
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          SUBREDDITS = (
+              "PS5_Jailbreak",
+              "ps5homebrew",
+              "switch2hacks",
+              "XboxRetailHomebrew",
+              "onejailbreak",
+              "technology",
+          )
+          ENDPOINT = "https://arctic-shift.photon-reddit.com/api/posts/search"
+          LIMIT = 100
+
+          def utc(epoch):
+              return datetime.fromtimestamp(epoch, timezone.utc).isoformat()
+
+          def load_baseline():
+              source = json.loads(os.environ.get("REDDIT_BASELINE") or "{}")
+              allowed = {name.lower() for name in SUBREDDITS}
+              if not isinstance(source, dict):
+                  raise ValueError("The baseline must be a JSON object")
+              for name, ids in source.items():
+                  if name.lower() not in allowed or not isinstance(ids, list):
+                      raise ValueError("Use known subreddit keys and arrays of Reddit IDs")
+                  if any(not isinstance(item, str) or not re.fullmatch(r"[a-z0-9]{4,12}", item)
+                         for item in ids):
+                      raise ValueError("Use bare lowercase Reddit IDs, such as abc1234")
+              return {name.lower(): set(ids) for name, ids in source.items()}
+
+          def probe(subreddit, baseline):
+              result = {"subreddit": subreddit, "checked_at": utc(time.time())}
+              parameters = urlencode({
+                  "subreddit": subreddit,
+                  "sort": "desc",
+                  "limit": LIMIT,
+                  "fields": "id,created_utc,retrieved_on",
+              })
+              request = Request(
+                  f"{ENDPOINT}?{parameters}",
+                  headers={"User-Agent": "ConsoleNewsletterFreshnessProbe/1.0",
+                           "Accept": "application/json"},
+              )
+              try:
+                  with urlopen(request, timeout=10) as response:
+                      result["http_status"] = response.status
+                      payload = json.load(response)
+                  if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+                      raise ValueError("Unexpected API response")
+                  posts = payload["data"]
+                  if any(not isinstance(post, dict) or not isinstance(post.get("id"), str)
+                         or type(post.get("created_utc")) not in (int, float) for post in posts):
+                      raise ValueError("Unexpected post data")
+                  now = time.time()
+                  newest = max(posts, key=lambda post: post["created_utc"], default=None)
+                  delays = [
+                      post["retrieved_on"] - post["created_utc"]
+                      for post in posts
+                      if type(post.get("retrieved_on")) in (int, float)
+                      and 0 < post["created_utc"] <= post["retrieved_on"] <= now
+                      and now - post["created_utc"] <= 86400
+                  ]
+                  ids = {post["id"] for post in posts}
+                  result.update(
+                      status="ok" if posts else "empty",
+                      returned_count=len(posts),
+                      newest_id=newest["id"] if newest else None,
+                      newest_created_at=utc(newest["created_utc"]) if newest else None,
+                      newest_age_minutes=round((now - newest["created_utc"]) / 60, 1)
+                      if newest else None,
+                      posts_in_past_24h=sum(0 <= now - post["created_utc"] <= 86400 for post in posts),
+                      sample_at_limit=len(posts) == LIMIT,
+                      archive_timestamp_samples=len(delays),
+                      median_retrieved_on_minus_created_minutes=round(statistics.median(delays) / 60, 1)
+                      if delays else None,
+                      baseline_matches=sorted(baseline & ids) if baseline is not None else None,
+                      baseline_ids_not_in_sample=sorted(baseline - ids) if baseline is not None else None,
+                  )
+              except HTTPError as error:
+                  result.update(status="error", http_status=error.code, error=f"HTTP {error.code}")
+              except (URLError, TimeoutError, ValueError, OverflowError) as error:
+                  result.update(status="error", error=str(error))
+              return result
+
+          baseline = load_baseline()
+          report = {"sample_limit": LIMIT, "control_subreddit": "technology", "sources": []}
+          for index, name in enumerate(SUBREDDITS):
+              if index:
+                  time.sleep(1)
+              report["sources"].append(probe(name, baseline.get(name.lower())))
+          rendered = json.dumps(report, indent=2)
+          print(rendered)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("# Arctic Shift freshness\n\n")
+              summary.write("Newest age reflects both posting activity and archive coverage. ")
+              summary.write("The optional baseline compares IDs within the returned sample. ")
+              summary.write("The API retrieval timestamp may reflect a subsequent retrieval.\n\n")
+              summary.write("```json\n" + rendered + "\n```\n")
+          PY
