@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+
       - name: Restore prior collector state
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,10 +34,59 @@ jobs:
           if [[ -n "$previous_run" ]]; then
             gh run download "$previous_run" --name console-research-state --dir collector-state
           fi
+
       - name: Collect and build JSON
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 console-research.py
+
+      - name: Build HTML research feed
+        run: |
+          python3 - <<'PY'
+          import json
+          from html import escape
+          from pathlib import Path
+
+          output = Path("collector-public")
+          feed = json.loads((output / "research.json").read_text(encoding="utf-8"))
+          lines = [
+              '<!doctype html>',
+              '<html lang="en">',
+              '<head>',
+              '<meta charset="utf-8">',
+              '<meta name="viewport" content="width=device-width, initial-scale=1">',
+              '<title>Console Research Feed</title>',
+              '</head>',
+              '<body>',
+              '<h1>Console Research Feed</h1>',
+              f'<p>Generated at {escape(feed["generated_at"])}</p>',
+              '<h2>Reddit source health</h2>',
+              '<ul>',
+          ]
+
+          for name, status in feed["sources"].items():
+              if name.startswith("reddit/"):
+                  newest = status.get("newest_item") or "none recorded"
+                  lines.append(
+                      f'<li>{escape(name)}: {escape(status["status"])} '
+                      f'&mdash; newest post {escape(newest)}</li>'
+                  )
+          lines.append('</ul>')
+
+          for platform, label in (("ps5", "PS5"), ("switch2", "Switch 2"), ("xbox", "Xbox")):
+              lines.extend([f'<h2>{label}</h2>', '<ul>'])
+              for item in feed["items"]:
+                  if item["kind"] == "reddit" and platform in item["platforms"]:
+                      title = escape(item["title"])
+                      url = escape(item["url"], quote=True)
+                      date = escape(item.get("published_at") or "date unknown")
+                      lines.append(f'<li>{date} &mdash; <a href="{url}">{title}</a></li>')
+              lines.append('</ul>')
+
+          lines.extend(['</body>', '</html>'])
+          (output / "index.html").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
       - name: Save collector history and source health
         uses: actions/upload-artifact@v7
         with:
@@ -45,6 +95,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           overwrite: true
+
       - name: Package public feed
         uses: actions/upload-pages-artifact@v4
         with:
