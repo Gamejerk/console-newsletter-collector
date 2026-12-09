@@ -2,6 +2,10 @@ name: Console research collector
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/console-research.yml'
   schedule:
     - cron: '17,47 * * * *'
 
