@@ -1,0 +1,65 @@
+name: Console research collector
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions: {}
+
+concurrency:
+  group: console-research-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Restore prior collector state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          previous_run="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=console-research-state&per_page=30" \
+            --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          if [[ -n "$previous_run" ]]; then
+            gh run download "$previous_run" --name console-research-state --dir collector-state
+          fi
+      - name: Collect and build JSON
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 console-research.py
+      - name: Save collector history and source health
+        uses: actions/upload-artifact@v7
+        with:
+          name: console-research-state
+          path: collector-state/state.json
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
+      - name: Package public feed
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: collector-public
+
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: collect
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
