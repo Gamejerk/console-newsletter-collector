@@ -1,4 +1,4 @@
-{"schema": 1, "generated_at": "2026-12-10T22:52:42Z", "sources": {"reddit/switch2hacks": {"last_success": "2026-12-10T22:52:42Z", "checked_at": "2026-12-10T22:52:42Z", "newest_item": "2026-12-10T22:05:47Z", "received": 28, "new_items": 28, "status": "ok", "consecutive_errors": 0}}}
+{"schema": 1, "generated_at": "2026-12-11T12:04:12Z", "sources": {"reddit/switch2hacks": {"last_success": "2026-12-10T22:52:42Z", "checked_at": "2026-12-11T12:04:12Z", "newest_item": "2026-12-10T22:05:47Z", "received": 0, "new_items": 0, "status": "error", "error": "HTTP Error 422: Unprocessable Entity", "consecutive_errors": 1}}}
 {"title": "Did you finally update?", "url": "https://www.reddit.com/r/switch2hacks/comments/1yhuxvm/", "source": "reddit/switch2hacks", "published_at": "2026-12-10T22:05:47Z"}
 {"title": "Jinki Resurrection Semi Untethered KaiHEN", "url": "https://www.reddit.com/r/switch2hacks/comments/1yhujrc/", "source": "reddit/switch2hacks", "published_at": "2026-12-10T21:48:14Z"}
 {"title": "SEEDSWAP Question", "url": "https://www.reddit.com/r/switch2hacks/comments/1yhub24/", "source": "reddit/switch2hacks", "published_at": "2026-12-10T21:37:19Z"}
