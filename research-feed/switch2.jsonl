@@ -1,4 +1,12 @@
-{"schema": 1, "generated_at": "2026-12-16T06:48:25Z", "sources": {"reddit/switch2hacks": {"last_success": "2026-12-16T06:48:25Z", "checked_at": "2026-12-16T06:48:25Z", "newest_item": "2026-12-16T05:23:49Z", "received": 13, "new_items": 13, "status": "ok", "consecutive_errors": 0}}}
+{"schema": 1, "generated_at": "2026-12-16T17:59:09Z", "sources": {"reddit/switch2hacks": {"last_success": "2026-12-16T17:59:09Z", "checked_at": "2026-12-16T17:59:09Z", "newest_item": "2026-12-16T17:58:15Z", "received": 10, "new_items": 8, "status": "ok", "consecutive_errors": 0}}}
+{"title": "Regarding Buying new Games", "url": "https://www.reddit.com/r/switch2hacks/comments/1ymg1jt/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T17:58:15Z"}
+{"title": "Failing to flash my ESP32-S3", "url": "https://www.reddit.com/r/switch2hacks/comments/1ymfijd/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T17:36:58Z"}
+{"title": "I ported Portal 2 to Switch 2, it runs natively", "url": "https://www.reddit.com/r/switch2hacks/comments/1ymde5y/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T16:12:27Z"}
+{"title": "How can I play Animal Crossing without updating my console?", "url": "https://www.reddit.com/r/switch2hacks/comments/1ymc9nf/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T15:25:51Z"}
+{"title": "What does this mean?", "url": "https://www.reddit.com/r/switch2hacks/comments/1ymbcdn/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T14:47:15Z"}
+{"title": "Post- Civ Autoloader/kaiHEN", "url": "https://www.reddit.com/r/switch2hacks/comments/1ym97km/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T13:08:20Z"}
+{"title": "Kaihen / nx2 flow - Micro SD Express Support?", "url": "https://www.reddit.com/r/switch2hacks/comments/1ym7hmg/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T11:33:27Z"}
+{"title": "Does it matter which firmware you're on as long as it's >=23.0.1?", "url": "https://www.reddit.com/r/switch2hacks/comments/1ym3ka5/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T07:16:24Z"}
 {"title": "Im still on 23.0.1 but never put an express sd card in, am i screwed?", "url": "https://www.reddit.com/r/switch2hacks/comments/1ym1o8g/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T05:23:49Z"}
 {"title": "kaiHEN not started; but why? And it only ever runs 6 attempts!", "url": "https://www.reddit.com/r/switch2hacks/comments/1ym1lpz/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T05:19:49Z"}
 {"title": "Portal 2 running natively on Switch 2", "url": "https://www.reddit.com/r/switch2hacks/comments/1ylvdzv/", "source": "reddit/switch2hacks", "published_at": "2026-12-16T00:04:24Z"}
@@ -15,11 +23,3 @@
 {"title": "Nx2-Flow Zelda OOT update 1.1.1 Crash", "url": "https://www.reddit.com/r/switch2hacks/comments/1ylcpfx/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T09:58:38Z"}
 {"title": "Which hack is currently the most stable with SB4/macOS?", "url": "https://www.reddit.com/r/switch2hacks/comments/1ylax34/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T07:56:08Z"}
 {"title": "F.E.A.R 2 Project Origins", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl9wwx/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T06:50:10Z"}
-{"title": "Some doubts about civswitch and first update switch 2.", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl9szc/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T06:43:04Z"}
-{"title": "is it worth switching from soft mod to cfw", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl939t/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T05:59:58Z"}
-{"title": "The Orange Box Recreation", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl6q6b/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T03:47:33Z"}
-{"title": "How to mod switch 2, for free games? Any video?", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl3251/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T00:42:41Z"}
-{"title": "Sonic and Shadow Running Shoes in Sonic Riders", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl2vne/", "source": "reddit/switch2hacks", "published_at": "2026-12-15T00:33:59Z"}
-{"title": "Sierra S2 – Native GTA San Andreas port for Nintendo Switch 2", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl1uy8/", "source": "reddit/switch2hacks", "published_at": "2026-12-14T23:50:11Z"}
-{"title": "When do you think a stable version of the hack will be released?", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl1qlo/", "source": "reddit/switch2hacks", "published_at": "2026-12-14T23:44:39Z"}
-{"title": "Civ7 stuck at preparing software", "url": "https://www.reddit.com/r/switch2hacks/comments/1yl1gxm/", "source": "reddit/switch2hacks", "published_at": "2026-12-14T23:32:12Z"}
