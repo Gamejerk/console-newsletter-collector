@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: '17,47 * * * *'
 
+    # Extra publication attempts before the morning briefs (DST-aware).
+    - cron: '23,33,53 7 * * *'
+      timezone: 'America/Los_Angeles'
+
 permissions: {}
 
 concurrency:
